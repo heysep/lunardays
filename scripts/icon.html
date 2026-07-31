@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- 앱 아이콘 원본 — 보라(#7A3EDB) 배경 + 흰 라인 초승달+달력.
+     래스터화: chrome headless 스크린샷 600x600 (scripts/make-icon.mjs) -->
+<meta charset="utf-8" />
+<style>html,body{margin:0;padding:0}svg{display:block;width:100vw;height:100vh}</style>
+<svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <rect width="600" height="600" fill="#7A3EDB"/>
+  <!-- 달력 -->
+  <g stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="140" y="170" width="320" height="290" rx="42"/>
+    <path d="M140 258h320"/>
+    <path d="M225 120v78M375 120v78"/>
+  </g>
+  <!-- 초승달 (달력 안) -->
+  <path d="M356 356a72 72 0 0 1-100 66 84 84 0 1 0 116-116 72 72 0 0 1-16 50z" fill="#fff"/>
+</svg>
