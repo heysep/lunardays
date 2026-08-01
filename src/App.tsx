@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BannerAd } from './ads/BannerAd';
 import { AD_GROUP_ID } from './ads/config';
+import { bumpInterstitial } from './ads/interstitial';
 import { ANNIV_KEY, APP_NAME } from './config';
 import {
   formatLunar,
@@ -145,10 +146,10 @@ function ConvertTab() {
   return (
     <>
       <div className="dir-row" role="tablist" aria-label="변환 방향">
-        <button role="tab" aria-selected={dir === 'toLunar'} className={`dir${dir === 'toLunar' ? ' on' : ''}`} onClick={() => setDir('toLunar')}>
+        <button role="tab" aria-selected={dir === 'toLunar'} className={`dir${dir === 'toLunar' ? ' on' : ''}`} onClick={() => { setDir('toLunar'); bumpInterstitial(3); }}>
           <CalendarIcon width={18} height={18} /> 양력 → 음력
         </button>
-        <button role="tab" aria-selected={dir === 'toSolar'} className={`dir${dir === 'toSolar' ? ' on' : ''}`} onClick={() => setDir('toSolar')}>
+        <button role="tab" aria-selected={dir === 'toSolar'} className={`dir${dir === 'toSolar' ? ' on' : ''}`} onClick={() => { setDir('toSolar'); bumpInterstitial(3); }}>
           <MoonIcon width={18} height={18} /> 음력 → 양력
         </button>
       </div>
