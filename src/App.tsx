@@ -499,12 +499,13 @@ export function App() {
       {tab === '변환' && <ConvertTab />}
       {tab === '기념일' && <AnnivTab list={annivs} setList={setAnnivs} today={today} />}
 
-      <BannerAd adGroupId={AD_GROUP_ID} />
-
       <p className="disclaimer">
         한국천문연구원 표준 음력 데이터와 천문 계산을 기반으로 하며 1950~2050년을 지원해요. 결과는 참고용으로, 공식
         확인이 필요한 경우 한국천문연구원 월력요항을 확인해 주세요. 모든 데이터는 기기 안에만 저장돼요.
       </p>
+
+      {/* 배너는 sticky라 마지막에 와야 화면 하단에 붙는다 */}
+      <BannerAd adGroupId={AD_GROUP_ID} />
     </div>
   );
 }
