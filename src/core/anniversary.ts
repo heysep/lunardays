@@ -23,6 +23,8 @@ export interface Occurrence {
   dday: number;
   /** 윤달 기념일인데 해당 연도에 윤달이 없어 평달로 대체했는지 */
   fallback: boolean;
+  /** 음력 30일 기념일인데 그 해가 소월(29일)이라 29일로 당겨졌는지 */
+  dayAdjusted: boolean;
 }
 
 const MS_PER_DAY = 86400000;
@@ -38,17 +40,22 @@ function utc(s: SolarDate): number {
 export function nextOccurrence(a: Anniversary, today: SolarDate): Occurrence | null {
   const todayUtc = utc(today);
   for (let ly = today.year - 1; ly <= today.year + 1; ly++) {
-    const cands: { l: { year: number; month: number; day: number; isLeap: boolean }; fb: boolean }[] = [];
+    const cands: {
+      l: { year: number; month: number; day: number; isLeap: boolean };
+      fb: boolean;
+      adj: boolean;
+    }[] = [];
     for (const day of [a.day, a.day - 1]) {
       if (day < 1) continue;
-      cands.push({ l: { year: ly, month: a.month, day, isLeap: a.isLeap }, fb: false });
-      if (a.isLeap) cands.push({ l: { year: ly, month: a.month, day, isLeap: false }, fb: true });
+      const adj = day !== a.day;
+      cands.push({ l: { year: ly, month: a.month, day, isLeap: a.isLeap }, fb: false, adj });
+      if (a.isLeap) cands.push({ l: { year: ly, month: a.month, day, isLeap: false }, fb: true, adj });
     }
     for (const c of cands) {
       const s = lunarToSolar(c.l);
       if (s === null) continue;
       const diff = Math.round((utc(s) - todayUtc) / MS_PER_DAY);
-      if (diff >= 0) return { solar: s, dday: diff, fallback: c.fb };
+      if (diff >= 0) return { solar: s, dday: diff, fallback: c.fb, dayAdjusted: c.adj };
     }
   }
   return null;

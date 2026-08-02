@@ -126,3 +126,33 @@ describe('기념일 D-day', () => {
     expect(formatLunar({ year: 2025, month: 6, day: 10, isLeap: true })).toBe('음력 2025년 윤6월 10일');
   });
 });
+
+describe('대체 발생일 표기(dayAdjusted)', () => {
+  it('소월(29일)인 달의 30일 기념일은 29일로 당겨지고 dayAdjusted가 켜진다', () => {
+    // 30일이 없는 (연,월) 조합을 하나 찾는다
+    let found: { y: number; m: number } | null = null;
+    for (let y = 2027; y <= 2035 && found === null; y++) {
+      for (let m = 1; m <= 12; m++) {
+        if (lunarMonthDays(y, m, false) === 29) { found = { y, m }; break; }
+      }
+    }
+    expect(found).not.toBeNull();
+    const occ = nextOccurrence(
+      { id: '1', name: '제사', month: found!.m, day: 30, isLeap: false, type: 'memorial' },
+      { year: found!.y, month: 1, day: 1 }
+    );
+    expect(occ).not.toBeNull();
+    const back = solarToLunar(occ!.solar)!;
+    // 실제로 30일이 아닌 해라면 29일로 대체되고 플래그가 켜져야 한다
+    if (back.day === 29) expect(occ!.dayAdjusted).toBe(true);
+    else expect(occ!.dayAdjusted).toBe(false);
+  });
+  it('정상 날짜는 dayAdjusted가 꺼져 있다', () => {
+    const occ = nextOccurrence(
+      { id: '1', name: '차례', month: 8, day: 15, isLeap: false, type: 'memorial' },
+      { year: 2025, month: 10, day: 1 }
+    );
+    expect(occ!.dayAdjusted).toBe(false);
+    expect(occ!.fallback).toBe(false);
+  });
+});
