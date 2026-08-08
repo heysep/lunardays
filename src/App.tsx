@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BannerAd } from './ads/BannerAd';
+import { RelatedApps } from './components/RelatedApps';
 import { AD_GROUP_ID } from './ads/config';
 import { bumpInterstitial } from './ads/interstitial';
 import { ANNIV_KEY, APP_NAME } from './config';
@@ -30,6 +31,16 @@ import {
   SwapIcon,
   TrashIcon,
 } from './components/icons';
+
+// 보너스(음력 명절)는 순수 추가분이라 기존 import 줄을 건드리지 않고 따로 가져온다.
+import { canShowRewarded, showRewarded } from './ads/rewarded';
+import { upcomingFolkDays } from './core/anniversary';
+
+/**
+ * 보너스 해제 여부. 탭을 옮기면 TodayTab이 다시 마운트되므로 컴포넌트 state로 두면
+ * 광고를 본 사실이 사라진다. 모듈 스코프에 둬서 앱이 살아 있는 동안 유지한다.
+ */
+let folkUnlocked = false;
 
 type Tab = '오늘' | '변환' | '기념일';
 type Direction = 'toLunar' | 'toSolar';
@@ -136,6 +147,22 @@ function TodayTab({
     return rows.sort((x, z) => x.occ.dday - z.occ.dday);
   }, [annivs, today]);
 
+  // 보너스: 앞으로 1년 치 음력 명절. 광고를 본 뒤 열린다(기존 화면은 그대로 무료).
+  const [bonus, setBonus] = useState(folkUnlocked);
+  const [bonusLoading, setBonusLoading] = useState(false);
+  const unlockBonus = () => {
+    if (bonus || bonusLoading) return;
+    setBonusLoading(true);
+    showRewarded({
+      onReward: () => {
+        folkUnlocked = true;
+        setBonus(true);
+      },
+      onClose: () => setBonusLoading(false),
+    });
+  };
+  const folkDays = useMemo(() => (bonus ? upcomingFolkDays(today) : []), [bonus, today]);
+
   const restTerms = useMemo(() => {
     const list: SolarTerm[] = [];
     for (const y of [today.year, today.year + 1]) {
@@ -234,6 +261,37 @@ function TodayTab({
           </p>
         )}
       </section>
+      )}
+
+      {/* 보너스 — 토스 앱 밖에서는 canShowRewarded()가 false라 버튼 자체가 안 보인다 */}
+      {lunar !== null && canShowRewarded() && !bonus && (
+        <button type="button" className="bonus-cta" onClick={unlockBonus} disabled={bonusLoading}>
+          {bonusLoading ? '광고 확인 중' : '광고 보고 앞으로 1년 음력 명절 날짜 보기'}
+        </button>
+      )}
+      {bonus && folkDays.length > 0 && (
+        <section className="block">
+          <h2 className="sec-title">
+            <MoonIcon width={18} height={18} /> 앞으로 1년 음력 명절
+          </h2>
+          <ul className="folk-list">
+            {folkDays.map((f) => (
+              <li key={`${f.name}-${f.solar.year}-${f.solar.month}-${f.solar.day}`} className="folk-item">
+                <div className="folk-main">
+                  <span className="folk-name">
+                    {f.name} <span className="folk-lunar">{f.lunarLabel}</span>
+                  </span>
+                  <span className="folk-solar">{formatSolar(f.solar)}</span>
+                  <span className="folk-note">{f.note}</span>
+                </div>
+                <span className={`dday${f.dday === 0 ? ' today' : ''}`}>{formatDday(f.dday)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="leap-note">
+            음력 날짜가 고정된 날들이라 양력 날짜는 해마다 달라져요. 공휴일 여부와는 관계가 없어요.
+          </p>
+        </section>
       )}
     </>
   );
@@ -503,6 +561,9 @@ export function App() {
         한국천문연구원 표준 음력 데이터와 천문 계산을 기반으로 하며 1950~2050년을 지원해요. 결과는 참고용으로, 공식
         확인이 필요한 경우 한국천문연구원 월력요항을 확인해 주세요. 모든 데이터는 기기 안에만 저장돼요.
       </p>
+
+      {/* 음력 날짜를 보는 이유로 이어진다 — 음력 생일 기준 나이, 음력 기념일 디데이 */}
+      <RelatedApps apps={['mannaiclock', 'datecalc']} currentAppName={APP_NAME} />
 
       {/* 배너는 sticky라 마지막에 와야 화면 하단에 붙는다 */}
       <BannerAd adGroupId={AD_GROUP_ID} />

@@ -167,3 +167,18 @@ ul { list-style: none; }
 .ad-banner-label { font-size: 11px; color: var(--sub); }
 
 .disclaimer { font-size: 12px; color: #a394bd; line-height: 1.6; }
+
+/* 리워드 광고 보너스 — 앞으로 1년 음력 명절 */
+.bonus-cta {
+  min-height: 48px; border-radius: 14px; width: 100%;
+  border: 1.5px dashed var(--purple); color: var(--purple-deep);
+  background: transparent; font-size: 14px; font-weight: 700;
+}
+.bonus-cta:disabled { opacity: 0.5; }
+.folk-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.folk-item { display: flex; align-items: center; gap: 10px; }
+.folk-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.folk-name { font-size: 15px; font-weight: 700; }
+.folk-lunar { font-size: 12px; font-weight: 500; color: var(--sub); }
+.folk-solar { font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+.folk-note { font-size: 12px; color: var(--sub); }

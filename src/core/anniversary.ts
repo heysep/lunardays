@@ -64,3 +64,59 @@ export function nextOccurrence(a: Anniversary, today: SolarDate): Occurrence | n
 export function formatDday(dday: number): string {
   return dday === 0 ? 'D-DAY' : `D-${dday}`;
 }
+
+// 음력 명절(세시풍속) — 기존 import 줄을 건드리지 않고 필요한 함수만 따로 가져온다.
+import { lunarMonthDays, solarToLunar } from './lunar';
+
+/** 음력 날짜가 고정된 세시 명절. day가 -1이면 그 달의 마지막 날(그믐). */
+const FOLK_DEFS: { name: string; month: number; day: number; note: string }[] = [
+  { name: '설날', month: 1, day: 1, note: '음력 새해 첫날' },
+  { name: '정월대보름', month: 1, day: 15, note: '새해 첫 보름달' },
+  { name: '삼짇날', month: 3, day: 3, note: '제비가 돌아온다는 봄날' },
+  { name: '초파일', month: 4, day: 8, note: '부처님 오신 날' },
+  { name: '단오', month: 5, day: 5, note: '수릿날' },
+  { name: '유두', month: 6, day: 15, note: '동쪽 물에 머리를 감던 날' },
+  { name: '칠석', month: 7, day: 7, note: '견우와 직녀' },
+  { name: '백중', month: 7, day: 15, note: '백가지 곡식이 익는 날' },
+  { name: '추석', month: 8, day: 15, note: '한가위' },
+  { name: '중양절', month: 9, day: 9, note: '국화가 피는 날' },
+  { name: '섣달그믐', month: 12, day: -1, note: '음력 한 해의 마지막 날' },
+];
+
+export interface FolkDay {
+  name: string;
+  note: string;
+  /** 예: 음력 1월 15일 */
+  lunarLabel: string;
+  solar: SolarDate;
+  dday: number;
+}
+
+/**
+ * 오늘(포함)부터 앞으로 1년 안에 오는 음력 명절.
+ * 절기(태양 기준)와 달리 음력 날짜가 고정된 날들이라 해마다 양력 날짜가 크게 움직인다.
+ * 변환 범위(1950~2050) 밖이라 양력 날짜를 못 구하는 항목은 조용히 건너뛴다.
+ */
+export function upcomingFolkDays(today: SolarDate, withinDays = 366): FolkDay[] {
+  const lt = solarToLunar(today);
+  if (lt === null) return [];
+  const out: FolkDay[] = [];
+  for (const ly of [lt.year, lt.year + 1]) {
+    for (const def of FOLK_DEFS) {
+      const day = def.day === -1 ? lunarMonthDays(ly, def.month, false) : def.day;
+      if (day <= 0) continue;
+      const solar = lunarToSolar({ year: ly, month: def.month, day, isLeap: false });
+      if (solar === null) continue;
+      const dday = Math.round((utc(solar) - utc(today)) / MS_PER_DAY);
+      if (dday < 0 || dday > withinDays) continue;
+      out.push({
+        name: def.name,
+        note: def.note,
+        lunarLabel: `음력 ${def.month}월 ${day}일`,
+        solar,
+        dday,
+      });
+    }
+  }
+  return out.sort((a, b) => a.dday - b.dday);
+}

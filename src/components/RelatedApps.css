@@ -1,0 +1,67 @@
+/* RelatedApps 전용 스타일 — 앱별 토큰에 의존하지 않도록 값을 직접 적는다.
+   클래스는 모두 .ra- 접두사라 기존 스타일과 겹치지 않는다. */
+.ra {
+  margin: 20px 0 12px;
+}
+
+.ra-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #4e5968;
+}
+
+.ra-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ra-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 14px;
+  border: 1px solid #eaedf1;
+  border-radius: 14px;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ra-item:active {
+  background: #f5f6f8;
+}
+
+.ra-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ra-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #191f28;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ra-desc {
+  font-size: 13px;
+  color: #8b95a1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ra-arrow {
+  flex: 0 0 auto;
+  color: #b0b8c1;
+}
